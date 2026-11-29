@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="ku" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>دروستکەرێ کارتا پڕۆفایلی - Profile Card Maker</title>
+    <!-- Library to download card as high-quality image -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: system-ui, -apple-system, 'Segoe UI', Tahoma, sans-serif;
+        }
+
+        body {
+            background-color: #0f1115;
+            color: #f1f5f9;
+            min-height: 100vh;
+            padding: 20px 12px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .app-title {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .app-title h1 {
+            font-size: 22px;
+            color: #38bdf8;
+            margin-bottom: 4px;
+        }
+
+        .app-title p {
+            font-size: 13px;
+            color: #94a3b8;
+        }
+
+        .container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+            width: 100%;
+            max-width: 920px;
+            align-items: start;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Editor Form Section */
+        .editor-box {
+            background: #181b21;
+            padding: 20px;
+            border-radius: 18px;
+            border: 1px solid #2a2f3a;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+        }
+
+        .form-group {
+            margin-bottom: 14px;
+        }
+
+        label {
+            display: block;
+            font-size: 13px;
+            color: #cbd5e1;
+            margin-bottom: 6px;
+            font-weight: 600;
+        }
+
+        input[type="text"], textarea {
+            width: 100%;
+            background: #0f1115;
+            border: 1px solid #334155;
+            border-radius: 10px;
+            padding: 10px 12px;
+            color: #fff;
+            font-size: 14px;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        input[type="text"]:focus, textarea:focus {
+            border-color: #38bdf8;
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 65px;
+        }
+
+        .file-upload {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: #0f1115;
+            border: 1px dashed #475569;
+            padding: 10px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 13px;
+            color: #94a3b8;
+        }
+
+        .file-upload input {
+            display: none;
+        }
+
+        .themes {
+            display: flex;
+            gap: 10px;
+            margin-top: 6px;
+        }
+
+        .theme-btn {
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            border: 2px solid transparent;
+            cursor: pointer;
+            transition: transform 0.15s;
+        }
+
+        .theme-btn.active {
+            border-color: #fff;
+            transform: scale(1.12);
+        }
+
+        /* Preview Section */
+        .preview-area {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            position: sticky;
+            top: 20px;
+        }
+
+        /* Digital Card Design */
+        .profile-card {
+            width: 100%;
+            max-width: 360px;
+            border-radius: 24px;
+            padding: 28px 22px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 20px 45px rgba(0,0,0,0.6);
+            transition: all 0.3s ease;
+        }
+
+        /* Card Themes */
+        .theme-dark {
+            background: linear-gradient(145deg, #1e222b, #12141a);
+            color: #ffffff;
+            border: 1px solid #2e3440;
+        }
+
+        .theme-light {
+            background: linear-gradient(145deg, #ffffff, #f1f5f9);
+            color: #0f172a;
+            border: 1px solid #cbd5e1;
+        }
+
+        .theme-ocean {
+            background: linear-gradient(135deg, #0f172a, #1d4ed8);
+            color: #ffffff;
+            border: 1px solid #3b82f6;
+        }
+
+        .theme-gold {
+            background: linear-gradient(145deg, #1c1917, #292524);
+            color: #fef3c7;
+            border: 1px solid #d97706;
+        }
+
+        .avatar-wrapper {
+            width: 96px;
+            height: 96px;
+            margin: 0 auto 14px;
+            border-radius: 50%;
+            padding: 3px;
+            background: linear-gradient(45deg, #38bdf8, #818cf8);
+        }
+
+        .theme-gold .avatar-wrapper {
+            background: linear-gradient(45deg, #f59e0b, #fde68a);
+        }
+
+        .avatar-img {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            object-fit: cover;
+            background: #334155;
+            display: block;
+        }
+
+        .card-name {
+            font-size: 21px;
+            font-weight: 800;
+            margin-bottom: 4px;
+        }
+
+        .card-role {
+            font-size: 13px;
+            font-weight: 600;
+            opacity: 0.8;
+            margin-bottom: 12px;
+            color: #38bdf8;
+        }
+
+        .theme-light .card-role { color: #0284c7; }
+        .theme-gold .card-role { color: #fbbf24; }
+
+        .card-bio {
+            font-size: 13px;
+            line-height: 1.6;
+            opacity: 0.85;
+            margin-bottom: 18px;
+            padding: 0 6px;
+        }
+
+        .social-list {
+            display: flex;
+            flex-direction: column;
+            gap: 9px;
+        }
+
+        .social-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px 14px;
+            border-radius: 12px;
+            font-size: 13px;
+            font-weight: 600;
+            text-decoration: none;
+            background: rgba(255, 255, 255, 0.08);
+            color: inherit;
+            backdrop-filter: blur(6px);
+        }
+
+        .theme-light .social-item {
+            background: rgba(15, 23, 42, 0.06);
+        }
+
+        .social-label {
+            opacity: 0.75;
+            font-size: 12px;
+        }
+
+        .social-val {
+            direction: ltr;
+            font-weight: 700;
+        }
+
+        .download-btn {
+            margin-top: 18px;
+            width: 100%;
+            max-width: 360px;
+            padding: 13px;
+            border: none;
+            border-radius: 12px;
+            background: linear-gradient(90deg, #0284c7, #2563eb);
+            color: #fff;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 0 8px 20px rgba(37, 99, 235, 0.35);
+            transition: transform 0.15s;
+        }
+
+        .download-btn:active {
+            transform: scale(0.98);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="app-title">
+        <h1>دروستکرنا کارتا پڕۆفایل و زانیاریان</h1>
+        <p>زانیاریێن خۆ بنڤیسە و کارتا خۆ وەک وێنە داگرە</p>
+    </div>
+
+    <div class="container">
+        <!-- Input Form -->
+        <div class="editor-box">
+            <div class="form-group">
+                <label>وێنێ پڕۆفایلی</label>
+                <label class="file-upload">
+                    <span>📷 کلیک بکە بۆ هەلبژارتنا وێنەکی</span>
+                    <input type="file" id="avatarInput" accept="image/*" onchange="loadAvatar(event)">
+                </label>
+            </div>
+
+            <div class="form-group">
+                <label>ڕەنگ و شێوازێ کارتی</label>
+                <div class="themes">
+                    <button class="theme-btn active" style="background:#181b21;" onclick="setTheme('theme-dark', this)" title="تاری"></button>
+                    <button class="theme-btn" style="background:#f8fafc;" onclick="setTheme('theme-light', this)" title="سپی"></button>
+                    <button class="theme-btn" style="background:#1d4ed8;" onclick="setTheme('theme-ocean', this)" title="شین"></button>
+                    <button class="theme-btn" style="background:#d97706;" onclick="setTheme('theme-gold', this)" title="زێڕین"></button>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>ناڤێ تەمام</label>
+                <input type="text" id="inName" placeholder="نموونە: سەرهات قادر" oninput="updateCard()">
+            </div>
+
+            <div class="form-group">
+                <label>پیشە یان نازناڤ</label>
+                <input type="text" id="inRole" placeholder="نموونە: دیزاینەر و پڕۆگرامساز" oninput="updateCard()">
+            </div>
+
+            <div class="form-group">
+                <label>کورتەپێناس (Bio)</label>
+                <textarea id="inBio" placeholder="کورتەیەکێ ل سەر خۆ یان کارێ خۆ بنڤیسە..." oninput="updateCard()"></textarea>
+            </div>
+
+            <div class="form-group">
+                <label>ژمارا تەلەفۆنێ / WhatsApp</label>
+                <input type="text" id="inPhone" placeholder="0750 000 0000" oninput="updateCard()">
+            </div>
+
+            <div class="form-group">
+                <label>ئەکاونتێ Instagram</label>
+                <input type="text" id="inInsta" placeholder="@username" oninput="updateCard()">
+            </div>
+
+            <div class="form-group">
+                <label>ئەکاونتێ TikTok یان مالپەر</label>
+                <input type="text" id="inWeb" placeholder="@tiktok یان لینک" oninput="updateCard()">
+            </div>
+        </div>
+
+        <!-- Live Preview -->
+        <div class="preview-area">
+            <div id="captureCard" class="profile-card theme-dark">
+                <div class="avatar-wrapper">
+                    <img id="outAvatar" class="avatar-img" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%2394a3b8'%3E%3Cpath d='M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z'/%3E%3C/svg%3E" alt="Avatar">
+                </div>
+                <div id="outName" class="card-name">ناڤێ تە ل ڤێرێ دیار دبیت</div>
+                <div id="outRole" class="card-role">پیشە یان کارێ تە</div>
+                <div id="outBio" class="card-bio">بخێربهێن بۆ پڕۆفایلێ من، دشێن ب ڕێکا ڤان لینکێن ل خوارێ پەیوەندیێ ب من بکەن.</div>
+
+                <div class="social-list">
+                    <div class="social-item" id="rowPhone">
+                        <span class="social-label">📱 تەلەفۆن / واتسئەپ</span>
+                        <span class="social-val" id="outPhone">0750 000 0000</span>
+                    </div>
+                    <div class="social-item" id="rowInsta">
+                        <span class="social-label">📸 ئینستاگرام</span>
+                        <span class="social-val" id="outInsta">@username</span>
+                    </div>
+                    <div class="social-item" id="rowWeb">
+                        <span class="social-label">🌐 تیکتۆک / لینک</span>
+                        <span class="social-val" id="outWeb">@profile</span>
+                    </div>
+                </div>
+            </div>
+
+            <button class="download-btn" onclick="downloadCard()">⬇️ داگرتنا کارتی وەک وێنە (PNG)</button>
+        </div>
+    </div>
+
+    <script>
+        function updateCard() {
+            const name = document.getElementById('inName').value.trim();
+            const role = document.getElementById('inRole').value.trim();
+            const bio = document.getElementById('inBio').value.trim();
+            const phone = document.getElementById('inPhone').value.trim();
+            const insta = document.getElementById('inInsta').value.trim();
+            const web = document.getElementById('inWeb').value.trim();
+
+            document.getElementById('outName').textContent = name || "ناڤێ تە ل ڤێرێ دیار دبیت";
+            document.getElementById('outRole').textContent = role || "پیشە یان کارێ تە";
+            document.getElementById('outBio').textContent = bio || "بخێربهێن بۆ پڕۆفایلێ من، دشێن ب ڕێکا ڤان لینکێن ل خوارێ پەیوەندیێ ب من بکەن.";
+
+            document.getElementById('outPhone').textContent = phone || "0750 000 0000";
+            document.getElementById('outInsta').textContent = insta || "@username";
+            document.getElementById('outWeb').textContent = web || "@profile";
+        }
+
+        function setTheme(themeClass, btnEl) {
+            const card = document.getElementById('captureCard');
+            card.className = 'profile-card ' + themeClass;
+
+            document.querySelectorAll('.theme-btn').forEach(b => b.classList.remove('active'));
+            btnEl.classList.add('active');
+        }
+
+        function loadAvatar(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                document.getElementById('outAvatar').src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function downloadCard() {
+            const card = document.getElementById('captureCard');
+            html2canvas(card, {
+                scale: 3,
+                backgroundColor: null,
+                useCORS: true
+            }).then(canvas => {
+                const link = document.createElement('a');
+                link.download = 'profile-card.png';
+                link.href = canvas.toDataURL('image/png');
+                link.click();
+            });
+        }
+    </script>
+
+</body>
+</html>
